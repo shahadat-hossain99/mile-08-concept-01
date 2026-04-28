@@ -1,10 +1,22 @@
 "use client";
+import { authClient, useSession } from "@/lib/auth-client";
 import { Button, Link } from "@heroui/react";
 import React, { useState } from "react";
 import { ToastContainer } from "react-toastify";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  const { data, isPending } = useSession();
+  if (isPending) {
+    return <span>Loading.....</span>;
+  }
+  console.log("session data in navbar:", data);
+  const user = data?.user;
+
+  const handleLogOut = () => {
+    authClient.signOut();
+  };
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-separator bg-background/70 backdrop-blur-lg">
@@ -41,7 +53,7 @@ const Navbar = () => {
             </svg>
           </button>
           <div className="flex items-center gap-3">
-            <p className="font-bold">ACME</p>
+            <p className="font-bold">AI Hub</p>
           </div>
         </div>
         <ul className="hidden items-center gap-4 md:flex">
@@ -50,18 +62,18 @@ const Navbar = () => {
           </li>
           <li>
             <Link
-              href="#"
+              href="/server-action"
               className="font-medium text-accent"
               aria-current="page"
             >
-              Dashboard
+              Server-Action
             </Link>
           </li>
           <li>
             <Link href="/models">Models</Link>
           </li>
         </ul>
-        <div className="hidden items-center gap-4 md:flex">
+        {/* <div className="hidden items-center gap-4 md:flex">
           <Link href="/signin">
             {" "}
             <Button> Login</Button>
@@ -69,7 +81,29 @@ const Navbar = () => {
           <Link href="/signup">
             <Button>Sign Up</Button>
           </Link>
-        </div>
+        </div> */}
+        {user ? (
+          <div className="hidden items-center gap-4 md:flex">
+            <p>Welcome, {user.name} ! </p>
+            <Link href="/">
+              {" "}
+              <Button onClick={() => handleLogOut()} variant="danger">
+                {" "}
+                LogOut
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="hidden items-center gap-4 md:flex">
+            <Link href="/signin">
+              {" "}
+              <Button> Login</Button>
+            </Link>
+            <Link href="/signup">
+              <Button>Sign Up</Button>
+            </Link>
+          </div>
+        )}
       </header>
       {isMenuOpen && (
         <div className="border-t border-separator md:hidden">
@@ -80,7 +114,7 @@ const Navbar = () => {
               </Link>
             </li>
             <li>
-              <Link href="#" className="block py-2 font-medium text-accent">
+              <Link href="#" className="block py-2">
                 Dashboard
               </Link>
             </li>
@@ -90,7 +124,7 @@ const Navbar = () => {
               </Link>
             </li>
             <li className="mt-4 flex flex-col gap-2 border-t border-separator pt-4">
-              <Link href="#" className="block py-2">
+              <Link href="/signin" className="block py-2">
                 <Button> Login</Button>
               </Link>
               <Link href="/signup" className="w-full">
